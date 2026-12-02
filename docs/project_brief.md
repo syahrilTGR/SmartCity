@@ -14,7 +14,7 @@ Miniatur tata kota pintar (*Smart City*) ini dirancang untuk mensimulasikan sist
    - **Jalur Atas (2 Lampu Jalan)**: Menyala otomatis saat mendeteksi kendaraan melintas menggunakan 2 sensor IR Proximity mandiri. Hanya bersiaga saat malam hari (LDR), siang hari dipadamkan untuk efisiensi energi.
    - **Jalur Bawah (4 Lampu Jalan)**: Simulator rangkaian listrik adaptif 10-port. Tiap lampu dikendalikan mandiri (GPIO 26, 12, 33, 32) dengan kecerahan PWM yang mengikuti hasil analisis rangkaian yang dirangkai siswa lewat kabel BNC. Selalu aktif (siang maupun malam) agar mudah diuji kapan saja.
 3. **1 Unit Turbin Angin (Pojok Kiri Atas)**:
-   - Menggunakan motor DC Tamiya (tipe 130) yang kini digerakkan lewat driver **L298N**, dikendalikan ESP32 dari GPIO 15 (Soket [J], IN1+IN3). Default menyala (starter 100% 300 ms lalu Level 4 / 80% PWM), bisa dimatikan lewat MQTT atau Serial.
+   - Menggunakan motor DC Tamiya (tipe 130) yang kini digerakkan lewat driver **L298N**, dikendalikan ESP32 dari GPIO 15 (Soket [J], IN1+IN3). Default menyala (starter 100% 300 ms lalu operasional 65% / PWM 166), bisa dimatikan lewat MQTT atau Serial.
 4. **1 Unit Lampu Lalu Lintas Tenaga Surya (Traffic Light)**:
    - Menggunakan modul LED VKS 5V (Merah, Kuning, Hijau) yang dikendalikan oleh ESP32.
    - Dilengkapi panel surya mini 5V yang terhubung via **Optocoupler PC817** sebagai pendeteksi ketersediaan energi matahari / siklus siang.
@@ -70,11 +70,11 @@ Miniatur tata kota pintar (*Smart City*) ini dirancang untuk mensimulasikan sist
 
 ### D. Turbin Angin via Driver L298N
 - Dua kanal dinamo DC 1 arah dikendalikan bersama dari **GPIO 15** (Soket [J], IN1+IN3 L298N, bisa ON/OFF dan PWM).
-- Default motor aktif berputar (`isMotorActive = true`) dengan logika starter cerdas: dorongan awal Speed 5 (100% PWM / 255) selama 300 ms, lalu otomatis turun ke Level 4 (80% PWM / 204) untuk operasi stabil. Status bisa diubah lewat MQTT atau Serial Monitor (tombol `m`). Motor tidak digate kondisi siang/malam, jadi turbin berputar terus selama diaktifkan.
+- Default motor aktif berputar (`isMotorActive = true`) dengan logika starter cerdas: dorongan awal Speed 5 (100% PWM / 255) selama 300 ms, lalu otomatis turun ke **65% (PWM 166)** untuk operasi stabil. Status bisa diubah lewat MQTT atau Serial Monitor (tombol `m`). Motor tidak digate kondisi siang/malam, jadi turbin berputar terus selama diaktifkan.
 - Catu daya motor (+5V switched) masuk lewat Soket [G].
 
 ### E. Lampu Lalu Lintas Cerdas Tenaga Surya
-- **Mode Normal (Siang / Daya Surya Aktif via Optocoupler GPIO 39):** ESP32 memutar sekuensial Merah (GPIO 23: 5 detik) -> Kuning (GPIO 5: 2 detik) -> Hijau (GPIO 13: 4 detik) secara terus menerus.
+- **Mode Normal (Siang / Daya Surya Aktif via Optocoupler GPIO 39):** ESP32 memutar sekuensial Merah (GPIO 23: 4 detik) -> Kuning (GPIO 5: 1.5 detik) -> Hijau (GPIO 13: 4 detik) secara terus menerus. Ambang histeresis optocoupler: masuk siang `ADC < 3200`, kembali malam `ADC > 3400`.
 - **Mode Malam (Daya Surya Padam):** ESP32 beralih ke mode siaga lampu kuning berkedip (*flashing yellow*) seperti kota nyata.
 
 ### F. Saklar Toggle Otomasi (Master Sensor)

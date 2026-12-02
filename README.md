@@ -1,6 +1,6 @@
-# Smart City Miniatur Diorama (ESP32 + Simulator BNC 10-Port)
+# ElectroCity Miniatur Diorama (ESP32 + Simulator BNC 10-Port)
 
-Firmware, desain hardware, dan dashboard monitoring berbasis **ESP32** untuk miniatur kota pintar (*Smart City*) yang menggabungkan otomasi pencahayaan, tenaga surya, turbin angin, serta simulator edukasi rangkaian listrik seri-paralel 10-port BNC.
+Firmware, desain hardware, dan dashboard monitoring berbasis **ESP32** untuk miniatur kota pintar (*ElectroCity / Smart City*) yang menggabungkan otomasi pencahayaan, tenaga surya, turbin angin, serta simulator edukasi rangkaian listrik seri-paralel 10-port BNC.
 
 ---
 
@@ -28,17 +28,17 @@ Firmware, desain hardware, dan dashboard monitoring berbasis **ESP32** untuk min
 
 4. **Turbin Angin via Driver Motor L298N**
    * Mengendalikan 2 dinamo DC 1-arah pada **GPIO 15** (Soket `[J]`, `IN1 + IN3`).
-   * **Logika Starter Cerdas:** Dorongan awal 100% PWM (255) selama 300 ms untuk mengatasi torsi diam, lalu otomatis turun ke **Level 4 (80% / PWM 204)** untuk putaran operasional yang stabil. Dapat di-toggle via MQTT atau ketik `m` di Serial Monitor.
+   * **Logika Starter Cerdas:** Dorongan awal 100% PWM (255) selama 300 ms untuk mengatasi torsi diam, lalu otomatis turun ke **65% (PWM 166)** untuk putaran operasional yang stabil. Dapat di-toggle via MQTT atau ketik `m` di Serial Monitor.
 
 5. **Traffic Light Tenaga Surya (VKS 5V + Optocoupler PC817)**
-   * Membaca daya panel surya secara terisolasi melalui Optocoupler PC817 pada **GPIO 39** dengan filter histeresis anti-flicker.
-   * **Siang (Daya Surya Aktif):** Siklus normal Merah (5 dtk) -> Kuning (2 dtk) -> Hijau (4 dtk).
+   * Membaca daya panel surya secara terisolasi melalui Optocoupler PC817 pada **GPIO 39** dengan filter histeresis anti-flicker (`SOLAR_ENTER_DAY = 3200`, `SOLAR_EXIT_DAY = 3400`).
+   * **Siang (Daya Surya Aktif):** Siklus normal Merah (4 dtk) -> Kuning (1.5 dtk) -> Hijau (4 dtk).
    * **Malam (Daya Surya Padam):** Mode siaga kota (*Flashing Yellow*).
 
 6. **Wi-Fi Non-Blocking Penuh, OTA, & Dashboard Web MQTT**
-   * **0 Detik Delay Boot:** Proses koneksi Wi-Fi berjalan di latar belakang sehingga seluruh fungsi diorama langsung hidup saat power ON. Jika Wi-Fi tersimpan tidak merespons dalam 10 detik, portal konfigurasi **`SmartCity-AP`** otomatis aktif tanpa menghambat `loop()`.
-   * Mendukung **ArduinoOTA** dan reset kredensial Wi-Fi via Serial Monitor (ketik `r`).
-   * Dashboard web statis ([web/index.html](web/index.html)) terhubung melalui MQTT WebSocket (`wss://broker.emqx.io:8084/mqtt`) serta dilengkapi mode **Demo Simulator** offline.
+   * **0 Detik Delay Boot:** Proses koneksi Wi-Fi berjalan di latar belakang sehingga seluruh fungsi diorama langsung hidup saat power ON. Jika Wi-Fi tersimpan tidak merespons dalam 10 detik, portal konfigurasi **`ElectroCity-AP`** (password: `electrocity123`) otomatis aktif tanpa menghambat `loop()`.
+   * Mendukung **ArduinoOTA** (`electrocity-esp32.local`) dan reset kredensial Wi-Fi via Serial Monitor (ketik `r`).
+   * Dashboard web statis ([web/index.html](web/index.html)) terhubung melalui MQTT WebSocket (`wss://broker.emqx.io:8084/mqtt`, topik `electrocity/esp32/...`) serta dilengkapi mode **Demo Simulator** offline.
 
 ---
 
@@ -46,8 +46,11 @@ Firmware, desain hardware, dan dashboard monitoring berbasis **ESP32** untuk min
 
 ```text
 ├── platformio.ini          # Konfigurasi PlatformIO & daftar environment uji
+├── arduino_ide/
+│   └── ElectroCity/
+│       └── ElectroCity.ino # Salinan sketch siap buka di Arduino IDE
 ├── src/
-│   ├── main.cpp            # Firmware utama Smart City terintegrasi
+│   ├── main.cpp            # Firmware utama ElectroCity terintegrasi
 │   ├── test_bnc.cpp        # Uji matriks simulator 10-port BNC
 │   ├── test_motor.cpp      # Uji PWM & kickstart driver motor L298N
 │   ├── test_ldr.cpp        # Uji sensor cahaya LDR digital (LM393)

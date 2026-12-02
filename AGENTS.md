@@ -26,11 +26,11 @@ pio device monitor           # Serial monitor (115200 baud)
 1. **Penerangan Rumah (4 LED):** GPIO 2 (Soket [L]), keempat LED digabung, masing-masing R 100 Ohm, total sekitar 12 mA. Menyala saat malam hari (`isNight == true`).
 2. **LPJ Jalur Atas (2 LED):** GPIO 14, 27, dipicu mandiri oleh IR Proximity 1 (GPIO 34) & IR Proximity 2 (GPIO 35), hanya bersiaga saat malam hari, off-delay 1 detik.
 3. **LPJ Jalur Bawah (4 LED, Simulator Adaptif 10-Port):**
-   - Master Enable: malam hari saja (`isLowerStreetArmed == isNight`). Saklar toggle bukan lagi pin GPIO, melainkan pemutus seri jalur 3.3V ke modul LDR (Soket [I]).
+   - Master Enable: selalu aktif (`isLowerStreetArmed = true`, siang maupun malam). Saklar toggle bukan lagi pin GPIO, melainkan pemutus seri jalur **GND** ke modul LDR (VCC 3.3V permanen): saat OFF, pull-up internal menarik DO ke HIGH (Mode Mainan: Lampu Rumah ON terus & LPJ Atas interaktif).
    - 8 port beban A1-D2 (GPIO 4, 25, 16, 17, 21, 22, 18, 19) dipindai tiap 40 ms (baca ganda pull-up/pull-down, analisis graf Union-Find + DFS). Kecerahan PWM mengikuti rantai seri: 1 lampu 100%, 2 lampu 50%, 3 lampu 33%, 4 lampu 25%.
    - Output lampu: Lampu 1 GPIO 26 (Soket [H]), Lampu 2 GPIO 12 (Soket [M]), Lampu 3 GPIO 33 (Soket [D] Pin 3), Lampu 4 GPIO 32 (Soket [D] Pin 1).
    - Deteksi korslet SRC+ ke SRC- murni dari analisis graf (kedua net jadi satu), bukan dari pin sense terpisah. Semua lampu bawah padam saat korslet.
-4. **Driver Motor L298N (2x Dinamo DC 1-Arah):** GPIO 15 (Soket [J]) mengendalikan IN1+IN3. Default ON, bisa diatur via MQTT / Serial. Catu daya motor +5V switched lewat Soket [G].
-5. **Traffic Light VKS:** GPIO 23 (R), GPIO 5 (Y), GPIO 13 (G), dipantau sinyal daya solar via Optocoupler PC817 pada GPIO 39 (VN).
+4. **Driver Motor L298N (2x Dinamo DC 1-Arah):** GPIO 15 (Soket [J]) mengendalikan IN1+IN3. Default ON dengan starter 100% (300 ms) lalu turun ke operasional **65% (PWM 166)**, bisa diatur via MQTT / Serial. Catu daya motor +5V switched lewat Soket [G].
+5. **Traffic Light VKS:** GPIO 23 (R), GPIO 5 (Y), GPIO 13 (G), dipantau sinyal daya solar via Optocoupler PC817 pada GPIO 39 (VN) dengan threshold siang `3200` / malam `3400`.
 6. **Catu Daya:** Baterai 18650 2S (7.4V) + BMS 2S -> Saklar Master -> Modul Step-Down 5V (MP1584EN).
 
