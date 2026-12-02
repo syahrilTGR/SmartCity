@@ -249,6 +249,8 @@ unsigned long ir2ActiveTimer = 0;
 WiFiManager wm;
 bool wifiPortalStarted = false;
 constexpr unsigned long WIFI_CONNECT_GRACE_MS = 10000; // Batas tunggu konek background sebelum AP nyala (10 detik)
+constexpr const char* AP_SSID = "ElectroCity-AP";
+constexpr const char* AP_PASS = "electrocity123";
 
 // =============================================================================
 // STATE TRAFFIC LIGHT & TELEMETRI
@@ -413,7 +415,7 @@ void setup() {
         WiFi.begin(); // Koneksi asynchronous menggunakan SSID/password tersimpan di flash
         Serial.println("[WIFI] Mencoba konek ke router tersimpan di latar belakang. Loop diorama LANGSUNG BERJALAN!");
     } else {
-        wm.startConfigPortal("ElectroCity-AP");
+        wm.startConfigPortal(AP_SSID, AP_PASS);
         wifiPortalStarted = true;
         Serial.println("[WIFI] Belum ada Wi-Fi tersimpan. Portal 'ElectroCity-AP' langsung aktif. Loop diorama LANGSUNG BERJALAN!");
     }
@@ -922,7 +924,7 @@ void loop() {
     if (!wifiPortalStarted && WiFi.status() != WL_CONNECTED && now >= WIFI_CONNECT_GRACE_MS) {
         wifiPortalStarted = true;
         Serial.println("\n[WIFI] Router/hotspot tersimpan tidak merespons. Menyalakan Portal 'ElectroCity-AP' di latar belakang...");
-        wm.startConfigPortal("ElectroCity-AP");
+        wm.startConfigPortal(AP_SSID, AP_PASS);
     }
     wm.process();
 
